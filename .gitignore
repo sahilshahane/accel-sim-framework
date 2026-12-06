@@ -31,4 +31,8 @@ graphify-out/
 # AFM experiment raw outputs (large); CONFIGS.md and sources stay trackable
 Benchmark/afm_experiments/runs/
 Benchmark/afm_experiments/runs_rodinia/
+Benchmark/afm_experiments/runs_validation/
 Benchmark/afm_experiments/bin/
+
+# Server credentials: never commit
+server_password
