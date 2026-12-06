@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1681" height="790" viewBox="0 0 3362 1580">
+<rect width="3362" height="1580" fill="white"/>
+<text x="1250.0" y="85.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="80" font-style="italic" font-weight="bold" fill="#000000" text-anchor="middle">GPU Partition 0  (home of 0x001)</text>
+<text x="2845.0" y="85.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="80" font-style="italic" font-weight="bold" fill="#000000" text-anchor="middle">GPU Partition 1  (owner)</text>
+<text x="825.0" y="211.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="74" font-style="italic" fill="#000000" text-anchor="middle">L2 Cache Bank</text>
+<text x="1855.0" y="211.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="74" font-style="italic" fill="#000000" text-anchor="middle">Migration Directory</text>
+<text x="2845.0" y="211.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="74" font-style="italic" fill="#000000" text-anchor="middle">L2 Cache Bank</text>
+<polyline points="2300.0,0.0 2300.0,36.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,56.0 2300.0,92.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,112.0 2300.0,148.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,168.0 2300.0,204.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,224.0 2300.0,260.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,280.0 2300.0,316.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,336.0 2300.0,372.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,392.0 2300.0,428.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,448.0 2300.0,484.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,504.0 2300.0,540.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,560.0 2300.0,596.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,616.0 2300.0,652.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,672.0 2300.0,708.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,728.0 2300.0,764.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,784.0 2300.0,820.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,840.0 2300.0,876.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,896.0 2300.0,932.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,952.0 2300.0,988.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,1008.0 2300.0,1044.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,1064.0 2300.0,1100.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,1120.0 2300.0,1156.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="2300.0,1176.0 2300.0,1212.0" fill="none" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+<rect x="260" y="936" width="3070" height="264" rx="28" fill="#FFC000" stroke="#000000" stroke-width="6"/>
+<text x="284.0" y="1183.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="64" font-style="italic" font-weight="bold" fill="#000000" text-anchor="start">Coherence NoC</text>
+<rect x="260" y="330" width="1130" height="264" fill="#D9D9D9"/>
+<rect x="260" y="246" width="1130" height="84" fill="white"/>
+<rect x="260" y="410" width="1130" height="80" fill="#84E291"/>
+<polyline points="260.0,330.0 1390.0,330.0" fill="none" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+<polyline points="260.0,410.0 1390.0,410.0" fill="none" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+<polyline points="260.0,490.0 1390.0,490.0" fill="none" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+<polyline points="600.0,246.0 600.0,490.0" fill="none" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+<rect x="260" y="246" width="1130" height="348" fill="none" stroke="#000000" stroke-width="6"/>
+<text x="430.0" y="305.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="64" font-style="italic" fill="#000000" text-anchor="middle">Tag</text>
+<text x="995.0" y="305.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="64" font-style="italic" fill="#000000" text-anchor="middle">Cache Line</text>
+<text x="430.0" y="386.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="62" fill="#000000" text-anchor="middle">0x003</text>
+<text x="995.0" y="386.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="62" fill="#000000" text-anchor="middle">0xC</text>
+<text x="430.0" y="466.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="62" fill="#000000" text-anchor="middle">0x001</text>
+<text x="995.0" y="466.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="62" fill="#000000" text-anchor="middle">0xB</text>
+<ellipse cx="825.0" cy="522.0" rx="4.399999999999977" ry="4.399999999999977" fill="#000000"/>
+<ellipse cx="825.0" cy="540.0" rx="4.399999999999977" ry="4.399999999999977" fill="#000000"/>
+<ellipse cx="825.0" cy="558.0" rx="4.399999999999977" ry="4.399999999999977" fill="#000000"/>
+<rect x="1470" y="330" width="770" height="264" fill="#D9D9D9"/>
+<rect x="1470" y="246" width="770" height="84" fill="white"/>
+<rect x="1470" y="330" width="770" height="80" fill="#84E291"/>
+<polyline points="1470.0,330.0 2240.0,330.0" fill="none" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+<polyline points="1470.0,410.0 2240.0,410.0" fill="none" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+<polyline points="1470.0,490.0 2240.0,490.0" fill="none" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+<polyline points="1656.0,246.0 1656.0,490.0" fill="none" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+<polyline points="1824.0,246.0 1824.0,490.0" fill="none" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+<polyline points="1970.0,246.0 1970.0,490.0" fill="none" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+<rect x="1470" y="246" width="770" height="348" fill="none" stroke="#000000" stroke-width="6"/>
+<text x="1563.0" y="303.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="56" font-style="italic" fill="#000000" text-anchor="middle">Tag</text>
+<text x="1740.0" y="303.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="56" font-style="italic" font-weight="bold" fill="#000000" text-anchor="middle">Owner</text>
+<text x="1897.0" y="303.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="56" font-style="italic" fill="#000000" text-anchor="middle">Reads</text>
+<text x="2105.0" y="303.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="56" font-style="italic" font-weight="bold" fill="#000000" text-anchor="middle">Replica</text>
+<text x="1563.0" y="386.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="62" fill="#000000" text-anchor="middle">0x001</text>
+<text x="1740.0" y="386.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="62" fill="#000000" text-anchor="middle">1</text>
+<text x="1897.0" y="386.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="62" fill="#000000" text-anchor="middle">3</text>
+<ellipse cx="1855.0" cy="522.0" rx="4.400000000000091" ry="4.399999999999977" fill="#000000"/>
+<ellipse cx="1855.0" cy="540.0" rx="4.400000000000091" ry="4.399999999999977" fill="#000000"/>
+<ellipse cx="1855.0" cy="558.0" rx="4.400000000000091" ry="4.399999999999977" fill="#000000"/>
+<rect x="1974" y="334" width="262" height="72" fill="#B4F0BE"/>
+<text x="2105.0" y="385.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="56" font-weight="bold" fill="#00803A" text-anchor="middle">PRESENT</text>
+<rect x="2360" y="330" width="970" height="264" fill="#D9D9D9"/>
+<rect x="2360" y="246" width="970" height="84" fill="white"/>
+<rect x="2360" y="410" width="970" height="80" fill="#84E291"/>
+<polyline points="2360.0,330.0 3330.0,330.0" fill="none" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+<polyline points="2360.0,410.0 3330.0,410.0" fill="none" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+<polyline points="2360.0,490.0 3330.0,490.0" fill="none" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+<polyline points="2760.0,246.0 2760.0,490.0" fill="none" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+<rect x="2360" y="246" width="970" height="348" fill="none" stroke="#000000" stroke-width="6"/>
+<text x="2560.0" y="305.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="64" font-style="italic" fill="#000000" text-anchor="middle">Tag</text>
+<text x="3045.0" y="305.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="64" font-style="italic" fill="#000000" text-anchor="middle">Comp. CL.</text>
+<text x="2560.0" y="386.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="62" fill="#000000" text-anchor="middle">0x000</text>
+<text x="3045.0" y="386.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="62" fill="#000000" text-anchor="middle">0xA</text>
+<text x="2560.0" y="466.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="62" fill="#000000" text-anchor="middle">0x001</text>
+<text x="3045.0" y="466.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="62" fill="#000000" text-anchor="middle">0xB</text>
+<rect x="2354" y="404" width="982" height="92" fill="none" stroke="#FF0000" stroke-width="10"/>
+<ellipse cx="2845.0" cy="522.0" rx="4.400000000000091" ry="4.399999999999977" fill="#000000"/>
+<ellipse cx="2845.0" cy="540.0" rx="4.400000000000091" ry="4.399999999999977" fill="#000000"/>
+<ellipse cx="2845.0" cy="558.0" rx="4.400000000000091" ry="4.399999999999977" fill="#000000"/>
+<rect x="260" y="690" width="340" height="194" fill="white" stroke="#000000" stroke-width="6"/>
+<text x="430.0" y="806.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="72" fill="#000000" text-anchor="middle">SMs</text>
+<rect x="2990" y="690" width="340" height="194" fill="white" stroke="#000000" stroke-width="6"/>
+<text x="3160.0" y="806.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="72" fill="#000000" text-anchor="middle">SMs</text>
+<rect x="2360" y="624" width="480" height="144" fill="white" stroke="#000000" stroke-width="6"/>
+<text x="2600.0" y="680.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="54" font-style="italic" fill="#000000" text-anchor="middle">Replicated lines</text>
+<text x="2600.0" y="740.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="54" font-weight="bold" fill="#FF0000" text-anchor="middle">0x001</text>
+<rect x="2360" y="784" width="480" height="136" fill="white" stroke="#000000" stroke-width="6"/>
+<text x="2600.0" y="836.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="54" font-style="italic" fill="#000000" text-anchor="middle">Held writes</text>
+<text x="2600.0" y="896.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="52" font-style="italic" fill="#808080" text-anchor="middle">(none)</text>
+<polyline points="430.0,690.0 430.0,598.0" fill="none" stroke="#000000" stroke-width="12" stroke-linejoin="round"/>
+<polygon points="430.0,598.0 406.0,642.0 454.0,642.0" fill="#000000"/>
+<text x="456.0" y="658.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="52" font-style="italic" font-weight="bold" fill="#FF0000" text-anchor="start">miss</text>
+<polyline points="1240.0,598.0 1250.7,608.4 1261.4,618.2 1272.1,627.2 1282.8,635.4 1293.6,643.0 1304.4,649.8 1315.2,656.0 1326.0,661.4 1336.9,666.0 1347.8,670.0 1358.7,673.2 1369.6,675.8 1380.5,677.6 1391.5,678.6 1402.5,679.0 1413.5,678.6 1424.5,677.6 1435.6,675.8 1446.7,673.2 1457.8,670.0 1468.9,666.0 1480.0,661.4 1491.2,656.0 1502.4,649.8 1513.6,643.0 1524.8,635.4 1536.1,627.2 1547.4,618.2 1558.7,608.4 1570.0,598.0" fill="none" stroke="#000000" stroke-width="12" stroke-linejoin="round"/>
+<polygon points="1570.0,598.0 1521.4,610.2 1553.9,645.5" fill="#000000"/>
+<text x="1404.0" y="726.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="52" font-style="italic" font-weight="bold" fill="#FF0000" text-anchor="middle">3 reads in 10K cycles</text>
+<text x="2514.0" y="1002.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="54" font-style="italic" font-weight="bold" fill="#FF0000" text-anchor="middle">read + replica request</text>
+<polyline points="2120.0,598.0 2120.0,630.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2120.0,650.0 2120.0,682.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2120.0,702.0 2120.0,734.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2120.0,754.0 2120.0,786.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2120.0,806.0 2120.0,838.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2120.0,858.0 2120.0,890.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2120.0,910.0 2120.0,942.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2120.0,962.0 2120.0,994.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2120.0,1014.0 2120.0,1036.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2120.0,1036.0 2152.0,1036.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2172.0,1036.0 2204.0,1036.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2224.0,1036.0 2256.0,1036.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2276.0,1036.0 2308.0,1036.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2328.0,1036.0 2360.0,1036.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2380.0,1036.0 2412.0,1036.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2432.0,1036.0 2464.0,1036.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2484.0,1036.0 2516.0,1036.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2536.0,1036.0 2568.0,1036.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2588.0,1036.0 2620.0,1036.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2640.0,1036.0 2672.0,1036.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2692.0,1036.0 2724.0,1036.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2744.0,1036.0 2776.0,1036.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2796.0,1036.0 2828.0,1036.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2848.0,1036.0 2880.0,1036.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2900.0,1036.0 2910.0,1036.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2910.0,1036.0 2910.0,1004.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2910.0,984.0 2910.0,952.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2910.0,932.0 2910.0,900.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2910.0,880.0 2910.0,848.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2910.0,828.0 2910.0,796.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2910.0,776.0 2910.0,744.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2910.0,724.0 2910.0,692.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2910.0,672.0 2910.0,640.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polyline points="2910.0,620.0 2910.0,598.0" fill="none" stroke="#FF0000" stroke-width="12" stroke-linejoin="round"/>
+<polygon points="2910.0,598.0 2886.0,642.0 2934.0,642.0" fill="#FF0000"/>
+<text x="1640.0" y="1182.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="54" font-style="italic" font-weight="bold" fill="#0070C0" text-anchor="middle">data reply</text>
+<polyline points="2980.0,598.0 2980.0,1124.0 350.0,1124.0 350.0,884.0" fill="none" stroke="#0070C0" stroke-width="12" stroke-linejoin="round"/>
+<polygon points="350.0,884.0 326.0,928.0 374.0,928.0" fill="#0070C0"/>
+<text x="970.0" y="814.0" font-family="'Liberation Sans Narrow', 'Arial Narrow', sans-serif" font-size="54" font-style="italic" font-weight="bold" fill="#00B050" text-anchor="start">fill (clean)</text>
+<polyline points="940.0,1124.0 940.0,598.0" fill="none" stroke="#00B050" stroke-width="12" stroke-linejoin="round"/>
+<polygon points="940.0,598.0 916.0,642.0 964.0,642.0" fill="#00B050"/>
+<rect x="260" y="1244" width="3070" height="312" rx="20" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="4"/>
+<ellipse cx="344.0" cy="1320.0" rx="42.0" ry="42.0" fill="#14213D"/>
+<text x="344.0" y="1339.0" font-family="Arial, 'Liberation Sans', sans-serif" font-size="48" font-weight="bold" fill="white" text-anchor="middle">C</text>
+<text x="416.0" y="1341.0" font-family="Arial, 'Liberation Sans', sans-serif" font-size="60" font-weight="bold" fill="#14213D" text-anchor="start">Replica fill</text>
+<polyline points="308.0,1384.0 3282.0,1384.0" fill="none" stroke="#E2E8F0" stroke-width="4" stroke-linejoin="round"/>
+<text x="320.0" y="1454.0" font-family="Arial, 'Liberation Sans', sans-serif" font-size="50" fill="#4A5568" text-anchor="start">The owner serves the flagged read from its own line and marks the line replicated. The reply goes to the SM and is also installed</text>
+<text x="320.0" y="1522.0" font-family="Arial, 'Liberation Sans', sans-serif" font-size="50" fill="#4A5568" text-anchor="start">clean in home's L2: the entry is now PRESENT.</text>
+<ellipse cx="2930.0" cy="1320.0" rx="24.0" ry="24.0" fill="white" stroke="#14213D" stroke-width="4"/>
+<text x="2930.0" y="1333.0" font-family="Arial, 'Liberation Sans', sans-serif" font-size="30" font-weight="bold" fill="#14213D" text-anchor="middle">A</text>
+<ellipse cx="2998.0" cy="1320.0" rx="24.0" ry="24.0" fill="white" stroke="#14213D" stroke-width="4"/>
+<text x="2998.0" y="1333.0" font-family="Arial, 'Liberation Sans', sans-serif" font-size="30" font-weight="bold" fill="#14213D" text-anchor="middle">B</text>
+<ellipse cx="3066.0" cy="1320.0" rx="24.0" ry="24.0" fill="#14213D" stroke="#14213D" stroke-width="4"/>
+<text x="3066.0" y="1333.0" font-family="Arial, 'Liberation Sans', sans-serif" font-size="30" font-weight="bold" fill="white" text-anchor="middle">C</text>
+<ellipse cx="3134.0" cy="1320.0" rx="24.0" ry="24.0" fill="white" stroke="#14213D" stroke-width="4"/>
+<text x="3134.0" y="1333.0" font-family="Arial, 'Liberation Sans', sans-serif" font-size="30" font-weight="bold" fill="#14213D" text-anchor="middle">D</text>
+<ellipse cx="3202.0" cy="1320.0" rx="24.0" ry="24.0" fill="white" stroke="#14213D" stroke-width="4"/>
+<text x="3202.0" y="1333.0" font-family="Arial, 'Liberation Sans', sans-serif" font-size="30" font-weight="bold" fill="#14213D" text-anchor="middle">E</text>
+<ellipse cx="3270.0" cy="1320.0" rx="24.0" ry="24.0" fill="white" stroke="#14213D" stroke-width="4"/>
+<text x="3270.0" y="1333.0" font-family="Arial, 'Liberation Sans', sans-serif" font-size="30" font-weight="bold" fill="#14213D" text-anchor="middle">F</text>
+</svg>
