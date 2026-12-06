@@ -5,10 +5,22 @@ Usage: summarize_all.py [extra_out.csv ...]
 Reads runs/<config>/<bench>/out.log (PolyBench) and
 runs_rodinia/<config>/<bench>/out.log (Rodinia); see CONFIGS.md for what each
 <config> means. Counters are cumulative, so the last printed value is the
-run total. Metric definitions match explanations/graphs/scripts:
+run total. Metric definitions match explanations/graphs/scripts and
+.claude/rules/afm-experiments.md:
   local_l2_hit_rate  (GLOBAL_ACC_R HIT + HIT_RESERVED - owner_hits)
-                     / GLOBAL_ACC_R TOTAL_ACCESS
-  noc_read_requests  owner_hits + owner_nacks + CHIPLET_ACC_R TOTAL_ACCESS
+                     / (GLOBAL_ACC_R TOTAL_ACCESS + owner_nacks)
+                     A read the owner nacks never accesses any L2, so it is
+                     missing from TOTAL_ACCESS; adding it counts every SM
+                     read once.
+  noc_read_requests  l2_migration_home_forwards + interchip_read_requests
+                     (directory-forwarded reads, plus every read or atomic
+                     sent to the peer: misses of peer-homed lines and the
+                     owner's misses home serves from DRAM).
+Before 2026-12-06 noc_read_requests used CHIPLET_ACC_R TOTAL_ACCESS instead
+of interchip_read_requests, which left out the owner's own reads home sends
+to DRAM without an L2 access (l2_migration_home_bypass_reads minus owner
+nacks), and local_l2_hit_rate left the nacked reads out of the denominator.
+Columns of counters added later are empty for runs made before them.
 """
 import csv
 import os
@@ -27,8 +39,29 @@ SUMS = ["l2_migrations", "l2_migration_home_forwards",
         "l2_migration_home_bypass_reads", "l2_replica_requests",
         "l2_replications", "l2_replica_hits", "l2_replica_cancels",
         "l2_replica_drops", "l2_replica_writes_parked"]
+# Added 2026-12-06 (gpgpu-sim after ce3d58d3); empty for older runs.
+NEW_SUMS = ["l2_migration_owner_nacks_absent",
+            "l2_migration_owner_nacks_sector_miss",
+            "l2_migration_owner_nacks_reserved",
+            "l2_migration_owner_nacks_not_owned",
+            "l2_replica_triggers", "l2_replica_sector_fills",
+            "l2_replica_blocked_cooldown", "l2_replica_blocked_inflight",
+            "l2_replication_window_resets", "l2_replica_cancels_nack",
+            "l2_replica_cancels_no_way", "l2_replica_cancels_write",
+            "l2_replica_drops_evicted", "l2_replica_drops_dir_conflict",
+            "l2_replica_drops_home_write", "l2_replica_drops_memcpy",
+            "l2_replica_drops_owner_write",
+            "l2_replica_drops_fill_race", "l2_replica_released",
+            "l2_replica_dead_drops", "l2_replica_fill_evictions",
+            "l2_replica_fill_evicted_owned", "link_read_requests",
+            "link_read_replies", "link_nacks", "link_writes",
+            "link_write_acks", "link_write_forwards", "link_control",
+            "link_bytes"]
+# l2_read_path[<name>] = <reads> reads, <avg> avg latency
+PATHS = ["local_hit", "replica_hit", "local_miss", "owned_hit", "remote",
+         "mshr_merged", "fwd_owner_hit", "fwd_nack", "all"]
 SCALARS = ["gpu_tot_sim_cycle", "gpu_tot_sim_insn", "gpu_tot_ipc",
-           "total dram reads",
+           "total dram reads", "interchip_read_requests",
            "L2_cache_stats_breakdown[GLOBAL_ACC_R][HIT]",
            "L2_cache_stats_breakdown[GLOBAL_ACC_R][HIT_RESERVED]",
            "L2_cache_stats_breakdown[GLOBAL_ACC_R][TOTAL_ACCESS]",
@@ -40,7 +73,9 @@ OPTS = ["l2_replication_enabled", "l2_replication_invalidate",
 
 def parse(log):
     v, opts, kernels, done = {}, {}, 0, False
-    sum_pat = re.compile(r"^(%s)\.sum = (\d+)" % "|".join(SUMS))
+    sum_pat = re.compile(r"^(%s)\.sum = (\d+)" % "|".join(SUMS + NEW_SUMS))
+    path_pat = re.compile(r"^l2_read_path\[(\w+)\] = (\d+) reads, "
+                          r"([\d.]+) avg latency")
     sc_pat = re.compile(r"^\s*(%s)\s*=\s*([\d.]+)" %
                         "|".join(re.escape(s) for s in SCALARS))
     opt_pat = re.compile(r"^-(%s)\s+(\S+)" % "|".join(OPTS))
@@ -49,6 +84,11 @@ def parse(log):
             m = sum_pat.match(line)
             if m:
                 v[m.group(1)] = int(m.group(2))
+                continue
+            m = path_pat.match(line)
+            if m:
+                v[f"path_{m.group(1)}_reads"] = int(m.group(2))
+                v[f"path_{m.group(1)}_latency"] = float(m.group(3))
                 continue
             m = sc_pat.match(line)
             if m:
@@ -83,18 +123,22 @@ def main(extra):
                     g = "L2_cache_stats_breakdown[GLOBAL_ACC_R]"
                     hits = v[f"{g}[HIT]"] + v[f"{g}[HIT_RESERVED]"]
                     own = v.get("l2_migration_owner_hits", 0)
+                    nacks = v.get("l2_migration_owner_nacks", 0)
                     cyc = v["gpu_tot_sim_cycle"]
                     row.update(
                         cycles=int(cyc), instructions=int(v["gpu_tot_sim_insn"]),
                         ipc=v["gpu_tot_ipc"],
                         dram_reads=int(v.get("total dram reads", 0)),
                         local_l2_hit_rate=round(
-                            (hits - own) / v[f"{g}[TOTAL_ACCESS]"], 5),
+                            (hits - own) / (v[f"{g}[TOTAL_ACCESS]"] + nacks),
+                            5),
                         noc_read_requests=int(
-                            own + v.get("l2_migration_owner_nacks", 0) +
-                            v["L2_cache_stats_breakdown[CHIPLET_ACC_R]"
-                              "[TOTAL_ACCESS]"]),
-                        **{k: v.get(k, 0) for k in SUMS})
+                            v.get("l2_migration_home_forwards", 0) +
+                            v["interchip_read_requests"]),
+                        **{k: v.get(k, 0) for k in SUMS},
+                        **{k: v.get(k, "") for k in NEW_SUMS},
+                        **{f"path_{p}_{q}": v.get(f"path_{p}_{q}", "")
+                           for p in PATHS for q in ("reads", "latency")})
                 rows.append(row)
     afm = {(r["suite"], r["bench"]): r["cycles"] for r in rows
            if r["config"] == "afm" and r["status"] == "complete"}
@@ -105,7 +149,8 @@ def main(extra):
     fields = ["suite", "bench", "config", "status", "kernels_simulated",
               "speedup_vs_afm", "cycles", "instructions", "ipc",
               "local_l2_hit_rate", "noc_read_requests", "dram_reads"] + \
-        SUMS + OPTS
+        SUMS + OPTS + NEW_SUMS + \
+        [f"path_{p}_{q}" for p in PATHS for q in ("reads", "latency")]
     out = os.path.join(W, "all_runs.csv")
     with open(out, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")

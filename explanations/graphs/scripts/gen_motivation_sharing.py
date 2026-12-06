@@ -9,9 +9,10 @@ Uses config afm (AFM baseline) for charts 1-2 and the replication configs
 in REPL_CONFIGS (thresholds 4 and 8, see <exp_root>/CONFIGS.md) for chart 3. Counters are
 cumulative, so the last printed value is the run total.
 
-1. remote_read_share: l2_migration_home_forwards / GLOBAL_ACC_R TOTAL_ACCESS
-   (share of all L2 reads that are home reads of a migrated line, sent across
-   the NoC to the owner).
+1. remote_read_share: l2_migration_home_forwards / (GLOBAL_ACC_R
+   TOTAL_ACCESS + l2_migration_owner_nacks) (share of all L2 reads that are
+   home reads of a migrated line, sent across the NoC to the owner; a read
+   the owner nacks accesses no L2, so it is added to the denominator).
 2. home_reads_vs_writes: home reads vs home stores to migrated lines
    (l2_migration_home_forwards vs l2_migration_home_write_forwards), for
    benchmarks with at least 100 such accesses.
@@ -47,7 +48,8 @@ LABEL = {"2mm": "2MM", "3mm": "3MM", "gemm": "GEMM", "syrk": "SYRK",
 REPL_CONFIGS = [("repl", 4, BLUE), ("thr6", 6, AQUA), ("thr8", 8, ORANGE)]
 TAG = {"PolyBench": "PB", "Rodinia": "Rod"}
 SUMS = ["l2_migrations", "l2_migration_home_forwards",
-        "l2_migration_home_write_forwards", "l2_replications"]
+        "l2_migration_home_write_forwards", "l2_replications",
+        "l2_migration_owner_nacks"]
 
 
 def final(log):
@@ -63,11 +65,14 @@ def final(log):
                 continue
             m = acc.match(line)
             if m:
-                v["reads"] = int(m.group(1))
+                v["l2_accesses"] = int(m.group(1))
             if "GPGPU-Sim: *** exit detected ***" in line:
                 done = True
     assert done, f"incomplete run: {log}"
-    assert set(SUMS) <= set(v) and v.get("reads"), f"missing counters: {log}"
+    assert set(SUMS) <= set(v) and v.get("l2_accesses"), \
+        f"missing counters: {log}"
+    # Every SM read once: nacked reads access no L2.
+    v["reads"] = v["l2_accesses"] + v["l2_migration_owner_nacks"]
     return v
 
 

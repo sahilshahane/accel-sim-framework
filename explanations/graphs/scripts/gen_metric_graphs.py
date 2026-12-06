@@ -9,19 +9,23 @@ Usage: gen_metric_graphs.py <exp_root> <configs> <out_dir>
 All counters are cumulative, so the last printed value is the run total.
   IPC            gpu_tot_ipc
   Local L2 hit rate
-                 (HIT + HIT_RESERVED - l2_migration_owner_hits) / TOTAL_ACCESS
+                 (HIT + HIT_RESERVED - l2_migration_owner_hits)
+                 / (TOTAL_ACCESS + l2_migration_owner_nacks)
                  of L2_cache_stats_breakdown[GLOBAL_ACC_R]. A home read that
                  the directory forwards is counted as a GLOBAL_ACC_R hit at
                  the owner (remote); l2_migration_owner_hits counts exactly
                  those, so subtracting them leaves hits in the reader's own
-                 partition (replica hits included).
+                 partition (replica hits included). A read the owner nacks
+                 accesses no L2, so it is added to the denominator.
   Local L2 BW    local hits x 32 B sector / total cycles, normalized to AFM
                  (the clock cancels).
-  NoC read BW    reads served by the other partition per cycle, normalized
-                 to AFM: l2_migration_owner_hits + l2_migration_owner_nacks
-                 (forwarded home reads) + CHIPLET_ACC_R TOTAL_ACCESS (reads
-                 of non-migrated lines at their remote home). Read requests
-                 only: invalidations, acks and writes are not counted.
+  NoC read BW    read requests sent to the other partition per cycle,
+                 normalized to AFM: l2_migration_home_forwards (forwarded
+                 home reads) + interchip_read_requests (every other read or
+                 atomic sent to the peer, including the owner's misses home
+                 serves from DRAM without an L2 access, which CHIPLET_ACC_R
+                 TOTAL_ACCESS leaves out). Read requests only: invalidations,
+                 acks and writes are not counted.
 """
 import csv
 import os
@@ -57,7 +61,8 @@ def metrics(log):
                      r"\[TOTAL_ACCESS\]|"
                      r"l2_migration_owner_hits\.sum|"
                      r"l2_migration_home_forwards\.sum|"
-                     r"l2_migration_owner_nacks\.sum)\s*=\s*([\d.]+)")
+                     r"l2_migration_owner_nacks\.sum|"
+                     r"interchip_read_requests)\s*=\s*([\d.]+)")
     done = False
     with open(log) as f:
         for line in f:
@@ -71,10 +76,9 @@ def metrics(log):
     owner_hits = last["l2_migration_owner_hits.sum"]
     hits = last[f"{k}[HIT]"] + last[f"{k}[HIT_RESERVED]"]
     local_hits = hits - owner_hits
-    total = last[f"{k}[TOTAL_ACCESS]"]
-    remote_reads = (owner_hits + last["l2_migration_owner_nacks.sum"] +
-                    last["L2_cache_stats_breakdown[CHIPLET_ACC_R]"
-                         "[TOTAL_ACCESS]"])
+    total = last[f"{k}[TOTAL_ACCESS]"] + last["l2_migration_owner_nacks.sum"]
+    remote_reads = (last["l2_migration_home_forwards.sum"] +
+                    last["interchip_read_requests"])
     cyc = last["gpu_tot_sim_cycle"]
     assert total > 0 and cyc > 0 and local_hits >= 0
     return dict(ipc=last["gpu_tot_ipc"], hit_rate=local_hits / total,
