@@ -1,0 +1,13 @@
+# 2026-12-06: new PolyBench kernels (3DConvolution, fdtd2d) on the server, all main configs
+afm fdtd2d
+repl fdtd2d -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000
+thr6 fdtd2d -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+thr8 fdtd2d -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 8
+wu4 fdtd2d -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000
+wu6 fdtd2d -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+afm 3DConvolution
+repl 3DConvolution -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000
+thr6 3DConvolution -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+thr8 3DConvolution -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 8
+wu4 3DConvolution -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000
+wu6 3DConvolution -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000 -l2_replication_threshold 6

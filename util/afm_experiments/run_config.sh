@@ -3,7 +3,9 @@
 # Simulates one benchmark under one named configuration: SM80_A100_AFM plus the
 # given options (pass every option the config needs; nothing is implied).
 # The log goes to $EXP_ROOT/runs/<config>/<bench>/out.log (PolyBench) or
-# $EXP_ROOT/runs_rodinia/<config>/<bench>/out.log (Rodinia). Record what
+# $EXP_ROOT/runs_rodinia/<config>/<bench>/out.log (Rodinia) or
+# $EXP_ROOT/runs_extra/<config>/<bench>/out.log (other suites, traced with
+# trace_app.sh into Benchmark/traces/GTX1650/extra/<bench>). Record what
 # <config> means in $EXP_ROOT/CONFIGS.md before running it.
 R=$(cd "$(dirname "$0")/../.." && pwd)
 EXP_ROOT=${EXP_ROOT:-$R/Benchmark/afm_experiments}
@@ -11,6 +13,8 @@ cfg=$1; b=$2; shift 2
 TR=$R/Benchmark/traces/GTX1650
 if [ -d "$TR/polybench/$b" ]; then
   t=$TR/polybench/$b/NO_ARGS/traces; d=$EXP_ROOT/runs/$cfg/$b
+elif [ -d "$TR/extra/$b" ]; then
+  t=$TR/extra/$b/traces; d=$EXP_ROOT/runs_extra/$cfg/$b
 else
   t=$(ls -d $TR/rodinia_2.0-ft/$b-rodinia-2.0-ft/*/traces 2>/dev/null | head -1)
   d=$EXP_ROOT/runs_rodinia/$cfg/$b

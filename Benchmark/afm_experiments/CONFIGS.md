@@ -37,8 +37,46 @@ the originals used for the first 2026-12-06 runs. Runs made with
 | PolyBench/GPU 1.0 | 2mm, 3mm, gemm, syrk, syr2k | N = 256 (reduced from 512-2048) | `Benchmark/traces/GTX1650/polybench` |
 | PolyBench/GPU 1.0 | 2DConvolution, atax, mvt | stock (4096) | same |
 | PolyBench/GPU 1.0 | covariance, correlation | M = N = 512 (reduced from 2048) | same |
+| PolyBench/GPU 1.0 | 3DConvolution | NI = 64 planes (reduced from 256), NJ = NK = 256: 62 launches of 256 thread blocks | same (traced 2026-12-06) |
+| PolyBench/GPU 1.0 | fdtd2d | NX = NY = 512 (reduced from 2048), tmax = 20 (from 500): 60 launches of 1,024 thread blocks | same (traced 2026-12-06) |
 
 Sources with the size changes: `polybench_src/CUDA/src/*.cu`; binaries: `bin/`.
+
+### Other suites (added 2026-12-06, `runs_extra/`)
+
+Chosen because each keeps a read-only structure in L2 that thread blocks on
+both partitions read (the pattern replication targets); all stock sources
+from `gpu-app-collection`, built for sm_75 into `bin/`, stock inputs from
+`gpu-app-collection/data_dirs`. Traced with `util/afm_experiments/trace_app.sh`
+(the command and kernel range are kept in each trace dir's `trace_cmd.txt`).
+Jobs: `jobs_extra.txt` (`afm`, `repl`, `thr6`, `thr8`).
+
+| Benchmark | Source | Input | Kernels traced | Shared read-only data |
+|---|---|---|---|---|
+| b+tree | Rodinia 3.1 | `mil.txt` (1M keys, 16 MB tree), `command.txt` | all 2 (findRangeK 6,000 blocks; findK 10,000 blocks) | upper tree levels, read by every query |
+| spmv | Parboil (cuda, JDS) | large: Dubcova3 (146K rows, 62 MB) | 1-10 of 50 identical launches, 765 blocks each | dense vector `x` (586 KB) |
+| pagerank_spmv | Pannotia (pull-based) | coAuthorsDBLP (299K vertices, 1.96M edges) | 3-6 (2 iterations: spmv_csr_scalar + pagerank2), 4,673 blocks each | rank vector (rewritten by pagerank2 between iterations) |
+| sgemm | Parboil (cuda, shared-memory tiled) | medium (1024 x 992 x 1056) | the single launch, 528 blocks | A and B tiles, read by every block in a row/column |
+
+**Server build fix (2026-12-07 00:10).** Until then the server binary ran
+older replication code (ce3d58d3-equivalent, without the d92f311f counters)
+although its source and version banner said d92f311f: rsync keeps local
+modification times, so make skipped the updated sources.
+`sync_and_build.sh` now rebuilds from scratch when the gpgpu-sim commit
+changes. The rebuilt binary was validated with `check_counters.py` (PASS:
+same cycles and counters): `repl` hotspot against the local
+`runs_validation` reference, and `thr6` 3DConvolution against the earlier
+server run, which shows the earlier server runs (3DConvolution, fdtd2d, all
+configs) are valid; they only lack the d92f311f counters. The first 7
+finished runs of these new benchmarks (old binary) are kept in
+`archive_server_oldbuild/runs_extra/`; all 16 were rerun with the fixed
+binary into `runs_extra/`.
+
+Considered and not run (expected no replication effect, so not worth the
+simulation time): Rodinia kmeans (centroids in `__constant__` memory, features
+streamed), Pannotia push pagerank (shared ranks written with atomics),
+XSBench (random lookups, nearly every line read once), Parboil lbm
+(streaming).
 
 ## Interrupted and rerun
 

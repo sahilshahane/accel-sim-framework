@@ -1,0 +1,12 @@
+afm b+tree
+repl b+tree -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000
+thr6 b+tree -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+thr8 b+tree -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 8
+afm spmv
+repl spmv -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000
+thr6 spmv -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+thr8 spmv -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 8
+afm pagerank_spmv
+repl pagerank_spmv -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000
+thr6 pagerank_spmv -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+thr8 pagerank_spmv -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 8

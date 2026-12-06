@@ -33,7 +33,8 @@ W = os.environ.get("EXP_ROOT", os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "..", "..", "Benchmark",
     "afm_experiments"))
 SUITES = [("PolyBench", os.path.join(W, "runs")),
-          ("Rodinia", os.path.join(W, "runs_rodinia"))]
+          ("Rodinia", os.path.join(W, "runs_rodinia")),
+          ("Extra", os.path.join(W, "runs_extra"))]
 SUMS = ["l2_migrations", "l2_migration_home_forwards",
         "l2_migration_owner_hits", "l2_migration_owner_nacks",
         "l2_migration_home_bypass_reads", "l2_replica_requests",

@@ -1,0 +1,6 @@
+# 2026-12-06: resume wu4 after the session exit interrupted it
+wu4 3mm -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000
+wu4 syr2k -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000
+wu4 2DConvolution -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000
+wu4 2mm -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000
+wu4 syrk -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000
