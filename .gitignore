@@ -27,3 +27,8 @@ CLAUDE.md
 Benchmark/traces
 !Benchmark/stats/**/*.csv
 graphify-out/
+
+# AFM experiment raw outputs (large); CONFIGS.md and sources stay trackable
+Benchmark/afm_experiments/runs/
+Benchmark/afm_experiments/runs_rodinia/
+Benchmark/afm_experiments/bin/
