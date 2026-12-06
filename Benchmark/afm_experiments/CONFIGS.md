@@ -138,3 +138,7 @@ Then the threshold-sweep runs (`thr2`, `thr16`, `win100k`; gemm and 2mm)
 were rerun the same way (`jobs_counters_rerun_sweep.txt`). `wu4` and `wu6`
 stay on ce3d58d3 (no more write-update runs); their results are the same
 simulation, only without the d92f311f counters.
+`staging_counters/` was deleted after the swap: every run left in it was
+byte-identical to the one in place, except a server `wu4` bfs run from the
+old server binary (same cycles and counters as the local one,
+check_counters PASS), kept in `archive_server_oldbuild/runs_rodinia/wu4/bfs`.
