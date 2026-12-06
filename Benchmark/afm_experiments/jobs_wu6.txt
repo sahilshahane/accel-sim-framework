@@ -1,0 +1,17 @@
+# 2026-12-06: wu6 = thr6 with write-update coherence, all 16 benchmarks
+wu6 gemm -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+wu6 2mm -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+wu6 3mm -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+wu6 syrk -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+wu6 hotspot -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+wu6 bfs -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+wu6 streamcluster -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+wu6 backprop -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+wu6 heartwall -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+wu6 lud -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+wu6 nn -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+wu6 nw -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+wu6 pathfinder -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+wu6 srad_v2 -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+wu6 syr2k -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000 -l2_replication_threshold 6
+wu6 2DConvolution -l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000 -l2_replication_threshold 6

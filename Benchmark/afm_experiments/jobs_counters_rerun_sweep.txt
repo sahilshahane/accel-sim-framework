@@ -1,0 +1,7 @@
+# 2026-12-07: rerun of the threshold-sweep runs with the d92f311f counters build
+thr2 gemm -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 2
+thr16 gemm -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 16
+win100k gemm -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_window 100000
+thr2 2mm -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 2
+thr16 2mm -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 16
+win100k 2mm -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_window 100000

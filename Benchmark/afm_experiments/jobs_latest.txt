@@ -1,0 +1,25 @@
+# 2026-12-06: Rodinia repl + thr8 (real logs), PolyBench thr8 for the rest
+repl streamcluster -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000
+thr8 streamcluster -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 8
+repl hotspot -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000
+thr8 hotspot -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 8
+repl bfs -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000
+thr8 bfs -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 8
+repl backprop -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000
+thr8 backprop -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 8
+repl heartwall -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000
+thr8 heartwall -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 8
+repl lud -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000
+thr8 lud -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 8
+repl nn -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000
+thr8 nn -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 8
+repl nw -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000
+thr8 nw -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 8
+repl pathfinder -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000
+thr8 pathfinder -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 8
+repl srad_v2 -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000
+thr8 srad_v2 -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 8
+thr8 3mm -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 8
+thr8 syr2k -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 8
+thr8 syrk -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 8
+thr8 2DConvolution -l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 100000 -l2_replication_threshold 8

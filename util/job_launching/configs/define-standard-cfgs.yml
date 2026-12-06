@@ -45,6 +45,10 @@ GV100:
 A100:
     base_file: "$GPGPUSIM_ROOT/configs/tested-cfgs/SM80_A100/gpgpusim.config"
 
+# Partitioned A100-like GPU from the AFM paper (DATE 2026), Table I
+A100_AFM:
+    base_file: "$GPGPUSIM_ROOT/configs/tested-cfgs/SM80_A100_AFM/gpgpusim.config"
+
 H100:
     base_file: "$GPGPUSIM_ROOT/configs/tested-cfgs/SM90_H100/gpgpusim.config"
 
