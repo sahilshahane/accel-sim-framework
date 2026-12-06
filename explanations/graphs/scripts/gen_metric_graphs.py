@@ -114,6 +114,9 @@ def save(fig, out, name):
 CONFIG_STYLE = {"afm": ("AFM", GRAY), "repl": ("Threshold 4", BLUE),
                 "thr6": ("Threshold 6", "#00b894"),
                 "thr8": ("Threshold 8", ORANGE)}
+# Folder per configuration for its single-configuration charts (as in
+# gen_results_graphs.py).
+FILE_TAG = {"repl": "threshold4", "thr6": "threshold6", "thr8": "threshold8"}
 
 
 def grouped_chart(out, name, title, ylabel, names, series, normalized,
@@ -220,6 +223,29 @@ def main(exp_root, configs, out):
                   "own partition", "Local L2 read hit rate (%)", anames,
                   [(c, [m[c][k]["hit_rate"] * 100 for k in act])
                    for c in ["afm"] + configs], False, mnote)
+    # The same three charts per configuration, in its own folder (hit rate
+    # next to AFM; the bandwidths are already normalized to AFM).
+    for c in configs:
+        lab = CONFIG_STYLE[c][0].lower()
+        sub = f"2_evaluation/{FILE_TAG.get(c, c)}"
+        for key, fname in (("bw", "local_l2_bandwidth"),
+                           ("noc", "noc_read_bandwidth"),
+                           ("hit", "local_l2_hit_rate")):
+            PLACE[f"met_{key}_{c}"] = (sub, fname)
+        grouped_chart(out, f"met_bw_{c}", "Local L2 bandwidth with "
+                      f"replication ({lab}), normalized to AFM",
+                      "Normalized local L2 bandwidth", anames,
+                      [(cc, v) for cc, v in norm("local_bw", act)
+                       if cc == c], True, mnote)
+        grouped_chart(out, f"met_noc_{c}", "NoC read bandwidth with "
+                      f"replication ({lab}), normalized to AFM",
+                      "Normalized NoC read requests / cycle", anames,
+                      [(cc, v) for cc, v in norm("noc_bw", act)
+                       if cc == c], True, mnote)
+        grouped_chart(out, f"met_hit_{c}", "L2 reads served by the reader's "
+                      f"own partition ({lab})", "Local L2 read hit rate (%)",
+                      anames, [(cc, [m[cc][k]["hit_rate"] * 100 for k in act])
+                               for cc in ("afm", c)], False, mnote)
     for x in rows:
         print(x)
 

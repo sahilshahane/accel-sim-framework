@@ -28,7 +28,7 @@ Replication is always invalidate-on-write with cooldown 100K.
 | Folder | Charts |
 |---|---|
 | `compare_thresholds/` | Thresholds 4, 6 and 8 side by side: `speedup_over_afm.svg`, `local_l2_hit_rate.svg` (also AFM), `local_l2_bandwidth.svg`, `noc_read_bandwidth.svg` (normalized to AFM) |
-| `threshold4/`, `threshold6/`, `threshold8/` | One threshold: `speedup_over_afm.svg`, `noc_reads_breakdown.svg` (NoC reads under AFM vs the threshold, and reads served by the local replica; benchmarks with at least 1,000 home reads of migrated lines, log scale) |
+| `threshold4/`, `threshold6/`, `threshold8/` | One threshold: `speedup_over_afm.svg`, `local_l2_hit_rate.svg` (with AFM), `local_l2_bandwidth.svg`, `noc_read_bandwidth.svg` (normalized to AFM), `noc_reads_breakdown.svg` (NoC reads under AFM vs the threshold, and reads served by the local replica; benchmarks with at least 1,000 home reads of migrated lines, log scale) |
 | `coherence_policy/` | Invalidate-on-Write vs Write-Update with otherwise identical settings (the 18 PolyBench/GPU and Rodinia benchmarks: write-update was not run on the other suites): `speedup_threshold4.svg`, `speedup_threshold6.svg` (Write-Update never wins: ties when replicas are read-only, loses on hotspot, bfs, FDTD-2D), `write_cost.svg` (per benchmark where writes waited: writes held for a NoC round trip and reads served by the replica) |
 
 Speedup covers all 22 benchmarks (10 Rodinia, 8 PolyBench/GPU, and Rodinia 3.1
