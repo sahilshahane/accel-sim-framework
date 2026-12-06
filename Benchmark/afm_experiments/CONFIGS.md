@@ -3,7 +3,8 @@
 All runs: Accel-Sim trace-driven, config `SM80_A100_AFM` (gpgpusim.config +
 trace.config, copied into every run directory), simulator built from
 gpgpu-sim `afm` branch at **ce3d58d3** ("feat: invalidate-on-write option for
-L2 replicas"), no local changes. Traces recorded on a GTX 1650 (NVBit, tracer
+L2 replicas"), no local changes; runs started after 2026-12-06 23:03 use
+d92f311f (same simulation, more counters: see the end of this file). Traces recorded on a GTX 1650 (NVBit, tracer
 v6). Every `out.log` also echoes the full option list at its top.
 
 Run logs: `runs/<config>/<bench>/out.log` (PolyBench) and
@@ -66,9 +67,11 @@ kernels (2mm, 3mm, gemm, syrk, syr2k, 2DConvolution). `thr2`, `thr16`,
 A gpgpu-sim build with more statistics (owner-nack reasons, replica
 trigger/cancel/drop reasons, dead/released replicas, chiplet-link traffic by
 kind, load latency by L2 path; see `.claude/rules/afm-experiments.md`) is
-built in `gpu-simulator/build/counters/` and **not installed** to
-`bin/release` yet (the `wu6` queue still uses the ce3d58d3 binary). It only
-adds counters: it reproduces the reference runs cycle for cycle.
+gpgpu-sim **d92f311f**. It only adds counters: it reproduces the reference
+runs cycle for cycle. Installed to `bin/release/accel-sim.out` on 2026-12-06
+23:03 (the ce3d58d3 binary is kept as `bin/release/accel-sim.out.ce3d58d3`).
+Runs started before then used ce3d58d3; a run's `out.log` has
+`l2_read_path[` lines only if it used d92f311f.
 
 `runs_validation/<config>/<bench>/` holds its runs of existing configs,
 each checked with `util/afm_experiments/check_counters.py <out.log>
