@@ -32,17 +32,16 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.ticker
 
+import suites
+
 BLUE, AQUA, RED, GRAY = "#257de0", "#00b894", "#ec4647", "#9c9c9c"
 TEXT1, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 # threshold -> (invalidate config, write-update config, invalidate colour).
 # Invalidate keeps its threshold's usual colour; write-update is red.
 PAIRS = {4: ("repl", "wu4", BLUE), 6: ("thr6", "wu6", AQUA)}
-POLYBENCH = ["2mm", "3mm", "gemm", "syrk", "syr2k", "2DConvolution",
-             "3DConvolution", "fdtd2d"]
-LABEL = {"2mm": "2MM", "3mm": "3MM", "gemm": "GEMM", "syrk": "SYRK",
-         "syr2k": "SYR2K", "2DConvolution": "2DConv",
-         "3DConvolution": "3DConv", "fdtd2d": "FDTD-2D"}
-TAG = {"PolyBench": "PB", "Rodinia": "Rod"}
+# Write-update was run on PolyBench and Rodinia only (CONFIGS.md: no more
+# write-update runs), so these charts leave the other suites out.
+COHERENCE_SUITES = ["PolyBench", "Rodinia"]
 SUMS = ["l2_replications", "l2_replica_hits", "l2_replica_writes_parked",
         "l2_replica_updates"]
 OUT = os.path.join("2_evaluation", "coherence_policy")
@@ -86,12 +85,10 @@ def save(fig, out, fname):
 
 def main(exp_root, out):
     os.makedirs(os.path.join(out, "data"), exist_ok=True)
-    roots = {"PolyBench": os.path.join(exp_root, "runs"),
-             "Rodinia": os.path.join(exp_root, "runs_rodinia")}
-    keys = [("PolyBench", b) for b in POLYBENCH] + \
-        [("Rodinia", b) for b in sorted(os.listdir(
-            os.path.join(roots["Rodinia"], "afm")))]
-    name = {k: f"{LABEL.get(k[1], k[1])} ({TAG[k[0]]})" for k in keys}
+    roots = {s: suites.root(exp_root, s) for s in COHERENCE_SUITES}
+    keys = [(s, b) for s in COHERENCE_SUITES
+            for b in suites.benchmarks(exp_root, s)]
+    name = {k: suites.name(*k) for k in keys}
     cfgs = ["afm"] + [c for p in PAIRS.values() for c in p[:2]]
     d = {c: {k: final(os.path.join(roots[k[0]], c, k[1], "out.log"))
              for k in keys} for c in cfgs}

@@ -3,8 +3,8 @@
 read-only replica at home is safe.
 
 Usage: gen_motivation_sharing.py <exp_root> <out_dir>
-  <exp_root>/runs/<config>/<bench>/out.log          PolyBench/GPU
-  <exp_root>/runs_rodinia/<config>/<bench>/out.log  Rodinia
+  <exp_root>/{runs,runs_rodinia,runs_extra}/<config>/<bench>/out.log
+  (every suite in suites.py)
 Uses config afm (AFM baseline) for charts 1-2 and the replication configs
 in REPL_CONFIGS (thresholds 4 and 8, see <exp_root>/CONFIGS.md) for chart 3. Counters are
 cumulative, so the last printed value is the run total.
@@ -34,21 +34,14 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+import suites
+
 BLUE, ORANGE, GRAY = "#257de0", "#f47230", "#9c9c9c"
 AQUA, VIOLET, RED = "#00b894", "#6a4ce2", "#ec4647"
 TEXT1, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
-# Suite colours (aqua is threshold 6 in the other charts).
-SUITE_COLOR = {"PolyBench": VIOLET, "Rodinia": "#e24d8b"}
-# PolyBench kernels that use both partitions (see CONFIGS.md).
-POLYBENCH = ["2mm", "3mm", "gemm", "syrk", "syr2k", "2DConvolution",
-             "3DConvolution", "fdtd2d"]
-LABEL = {"2mm": "2MM", "3mm": "3MM", "gemm": "GEMM", "syrk": "SYRK",
-         "syr2k": "SYR2K", "2DConvolution": "2DConv",
-         "3DConvolution": "3DConv", "fdtd2d": "FDTD-2D"}
 # Replication configs for chart 3: (config, threshold, colour), matching the
 # colours of the performance and memory charts.
 REPL_CONFIGS = [("repl", 4, BLUE), ("thr6", 6, AQUA), ("thr8", 8, ORANGE)]
-TAG = {"PolyBench": "PB", "Rodinia": "Rod"}
 SUMS = ["l2_migrations", "l2_migration_home_forwards",
         "l2_migration_home_write_forwards", "l2_replications",
         "l2_migration_owner_nacks"]
@@ -95,23 +88,20 @@ def save(fig, out, fname):
     plt.close(fig)
 
 
-def suite_legend(ax, loc):
-    ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=SUITE_COLOR[s])
-                       for s in ("PolyBench", "Rodinia")],
-              labels=["PolyBench/GPU", "Rodinia"], frameon=False,
-              fontsize=9, loc=loc)
+def suite_legend(ax, loc, present):
+    ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=suites.color(s))
+                       for s in present],
+              labels=[suites.legend_text(s) for s in present],
+              frameon=False, fontsize=9, loc=loc)
 
 
 def main(exp_root, out):
     os.makedirs(os.path.join(out, "data"), exist_ok=True)
-    roots = {"PolyBench": os.path.join(exp_root, "runs"),
-             "Rodinia": os.path.join(exp_root, "runs_rodinia")}
-    benches = {"PolyBench": POLYBENCH,
-               "Rodinia": sorted(os.listdir(os.path.join(roots["Rodinia"],
-                                                         "afm")))}
+    present = suites.suite_list(exp_root)
     rows = []
-    for s, root in roots.items():
-        for b in benches[s]:
+    for s in present:
+        root = suites.root(exp_root, s)
+        for b in suites.benchmarks(exp_root, s):
             a = final(os.path.join(root, "afm", b, "out.log"))
             rep = {c: final(os.path.join(root, c, b, "out.log"))
                    for c, _, _ in REPL_CONFIGS}
@@ -120,7 +110,8 @@ def main(exp_root, out):
                      if rep[c]["l2_migrations"] else 0.0)
                     for c, t, _ in REPL_CONFIGS}
             rows.append(dict(
-                suite=s, bench=LABEL.get(b, b), l2_reads_afm=a["reads"],
+                suite=s, bench=suites.label(b), name=suites.name(s, b),
+                l2_reads_afm=a["reads"],
                 home_read_fwd_afm=a["l2_migration_home_forwards"],
                 home_write_fwd_afm=a["l2_migration_home_write_forwards"],
                 remote_read_share=a["l2_migration_home_forwards"] /
@@ -133,20 +124,21 @@ def main(exp_root, out):
 
     # 1. Share of all L2 reads that are remote reads of migrated lines.
     srt = sorted(rows, key=lambda r: -r["remote_read_share"])
-    fig, ax = plt.subplots(figsize=(11, 4.2))
+    fig, ax = plt.subplots(figsize=(13, 4.2))
     vals = [r["remote_read_share"] * 100 for r in srt]
     ax.bar(range(len(srt)), vals, 0.62,
-           color=[SUITE_COLOR[r["suite"]] for r in srt])
+           color=[suites.color(r["suite"]) for r in srt])
     for i, v in enumerate(vals):
         ax.text(i, v + 0.5, f"{v:.1f}%" if v >= 0.1 else "0%", ha="center",
                 va="bottom", fontsize=8.5, color=TEXT1)
     ax.set_xticks(range(len(srt)))
-    ax.set_xticklabels([r["bench"] for r in srt], rotation=30, ha="right",
+    ax.set_xticklabels([r["name"] for r in srt], rotation=30, ha="right",
                        color=TEXT1)
     ax.set_ylabel("Share of all L2 reads (%)", color=TEXT2)
-    ax.set_title("Under AFM, up to 42% of all L2 reads still cross the NoC "
-                 "to a migrated line", loc="left", color=TEXT1, fontsize=13)
-    suite_legend(ax, "upper right")
+    ax.set_title(f"Under AFM, up to {max(vals):.0f}% of all L2 reads still "
+                 "cross the NoC to a migrated line", loc="left", color=TEXT1,
+                 fontsize=13)
+    suite_legend(ax, "upper right", present)
     style(ax)
     save(fig, out, "remote_read_share")
 
@@ -165,7 +157,7 @@ def main(exp_root, out):
         ax.text(101, i, f"{rd:,} reads / {wr:,} writes", va="center",
                 fontsize=8.5, color=TEXT2)
     ax.set_yticks(range(len(sel)))
-    ax.set_yticklabels([r["bench"] for r in sel], color=TEXT1)
+    ax.set_yticklabels([r["name"] for r in sel], color=TEXT1)
     ax.invert_yaxis()
     ax.set_xlim(0, 100)
     ax.set_xlabel("Home partition's accesses to migrated lines (%)",
@@ -193,7 +185,7 @@ def main(exp_root, out):
                  key=lambda r: -r[keys[0]])
     n = len(REPL_CONFIGS)
     wdt = 0.8 / n
-    fig, ax = plt.subplots(figsize=(10, 4.2))
+    fig, ax = plt.subplots(figsize=(12, 4.2))
     for k, (c, t, col) in enumerate(REPL_CONFIGS):
         xs = [i + (k - (n - 1) / 2) * wdt for i in range(len(sel))]
         vals = [r[keys[k]] * 100 for r in sel]
@@ -203,7 +195,7 @@ def main(exp_root, out):
             ax.text(x, v + 1, f"{v:.0f}%", ha="center", va="bottom",
                     fontsize=8.5, color=TEXT1)
     ax.set_xticks(range(len(sel)))
-    ax.set_xticklabels([f"{r['bench']} ({TAG[r['suite']]})" for r in sel],
+    ax.set_xticklabels([r["name"] for r in sel],
                        rotation=20, ha="right", color=TEXT1)
     ax.set_ylim(0, 110)
     ax.set_ylabel("Migrated lines (%)", color=TEXT2)
@@ -213,9 +205,9 @@ def main(exp_root, out):
               bbox_to_anchor=(0.0, 1.0), borderaxespad=0.2)
     note = ("Share of migrated lines that home re-read at least N times "
             "within 10K cycles after migration (replication threshold N). "
-            "PB = PolyBench/GPU, Rod = Rodinia.")
+            + suites.TAG_NOTE)
     if over:
-        note += (" Not shown: " + ", ".join(r["bench"] for r in over) +
+        note += (" Not shown: " + ", ".join(r["name"] for r in over) +
                  " (lines replicated more than once, ratio > 100%).")
     ax.text(0.0, -0.22, textwrap.fill(note, 120), transform=ax.transAxes,
             fontsize=8.5, color=TEXT2, ha="left", va="top")
