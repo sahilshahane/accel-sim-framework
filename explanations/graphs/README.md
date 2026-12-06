@@ -29,6 +29,8 @@ Replication is always invalidate-on-write with cooldown 100K.
 |---|---|
 | `compare_thresholds/` | Thresholds 4, 6 and 8 side by side: `speedup_over_afm.svg`, `local_l2_hit_rate.svg` (also AFM), `local_l2_bandwidth.svg`, `noc_read_bandwidth.svg` (normalized to AFM) |
 | `threshold4/`, `threshold6/`, `threshold8/` | One threshold: `speedup_over_afm.svg`, `local_l2_hit_rate.svg` (with AFM), `local_l2_bandwidth.svg`, `noc_read_bandwidth.svg` (normalized to AFM), `noc_reads_breakdown.svg` (NoC reads under AFM vs the threshold, and reads served by the local replica; benchmarks with at least 1,000 home reads of migrated lines, log scale) |
+| `compare_thresholds/` (also per threshold) | Why: `load_latency.svg` (average load latency, issue to SM, normalized to AFM), `link_traffic.svg` (every message on the chip-to-chip link, in bytes, incl. replica fills and invalidations, normalized to AFM), `dram_reads.svg` (normalized to AFM: capacity cost of replicas) |
+| `threshold4/`, `threshold6/`, `threshold8/` | `latency_by_path.svg`: average load latency of a local L2 hit and a replica hit under the threshold, next to a remote read under AFM |
 | `coherence_policy/` | Invalidate-on-Write vs Write-Update with otherwise identical settings (the 18 PolyBench/GPU and Rodinia benchmarks: write-update was not run on the other suites): `speedup_threshold4.svg`, `speedup_threshold6.svg` (Write-Update never wins: ties when replicas are read-only, loses on hotspot, bfs, FDTD-2D), `write_cost.svg` (per benchmark where writes waited: writes held for a NoC round trip and reads served by the replica) |
 
 Speedup covers all 22 benchmarks (10 Rodinia, 8 PolyBench/GPU, and Rodinia 3.1
@@ -40,12 +42,16 @@ migrated lines under AFM (the others give nothing for replication to act on).
 No IPC chart: normalized IPC equals the speedup here (both configurations
 replay the same trace, so the instruction count is the same); IPC is kept in
 the CSVs.
+The latency, link-traffic and replica-efficiency charts need runs from the
+gpgpu-sim d92f311f counters build for every benchmark shown (the script
+refuses older logs).
 Metric definitions: `.claude/rules/afm-experiments.md` ("Metric definitions").
 
 ## 3_sensitivity
 
 | Chart | Shows |
 |---|---|
+| `replica_efficiency.svg` | Per threshold 4 / 6 / 8: reads served per replica (log scale) and share of replicas dropped before any read |
 | `threshold_sweep.svg` | Speedup, replica hits and owner NACKs vs threshold (2, 4, 6, 8, 16) for GEMM and 2MM |
 
 ## data
@@ -61,6 +67,7 @@ python $G/scripts/gen_motivation_graphs.py $E $G
 python $G/scripts/gen_motivation_sharing.py $E $G
 python $G/scripts/gen_results_graphs.py $E repl,thr6,thr8 $G
 python $G/scripts/gen_metric_graphs.py $E repl,thr6,thr8 $G
+python $G/scripts/gen_insight_graphs.py $E repl,thr6,thr8 $G  # latency, link, DRAM, efficiency
 python $G/scripts/gen_sweep_graphs.py $E $G
 python $G/scripts/gen_coherence_graphs.py $E $G
 python3 util/afm_experiments/summarize_all.py $G/data/all_runs.csv

@@ -34,6 +34,8 @@ Benchmark/afm_experiments/runs_rodinia/
 Benchmark/afm_experiments/runs_extra/
 Benchmark/afm_experiments/archive_server_oldbuild/
 Benchmark/afm_experiments/runs_validation/
+Benchmark/afm_experiments/archive_precounters/
+Benchmark/afm_experiments/staging_counters/
 Benchmark/afm_experiments/bin/
 
 # Server credentials: never commit

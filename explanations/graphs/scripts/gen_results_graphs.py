@@ -157,7 +157,7 @@ def main(exp_root, configs, out):
         n = len(configs)
         wdt = 0.8 / n
         keys = sorted({(r["suite"], r["name"]) for r in rows},
-                      key=lambda k: -sp[(k[0], k[1], configs[0])])
+                      key=lambda k: (-sp[(k[0], k[1], configs[0])], k))
         flat = [k for k in keys
                 if all(round(sp[(k[0], k[1], c)], 3) == 1.0 for c in configs)]
         shown = [k for k in keys if k not in flat]

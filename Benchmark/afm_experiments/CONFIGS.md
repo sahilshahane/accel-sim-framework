@@ -120,3 +120,16 @@ PolyBench `repl`/`thr6` runs predate `extra_options.txt`). `wucheck`
 (write-update, `-l2_replication_check 1`, forced test drops) has no
 reference: hotspot (threshold 2, cooldown 1000, drop period 3000) and
 srad_v2 (threshold 6, cooldown 100K, drop period 5000).
+
+## Counters reruns (2026-12-07)
+
+The 18 PolyBench/GPU and Rodinia benchmarks (10 Rodinia, 2mm, 3mm, gemm,
+syrk, syr2k, 2DConvolution, 3DConvolution, fdtd2d) were simulated for `afm`,
+`repl`, `thr6`, `thr8` before the d92f311f counters build (or, for
+3DConvolution and fdtd2d, by the old server binary), so their logs lack load
+latency by path, link traffic by kind and the replica lifecycle counters.
+All 72 were rerun on the server with d92f311f, same config names and options
+(`jobs_counters_rerun.txt`, `FORCE=1`), fetched into `staging_counters/`, and
+each checked against its old log with `check_counters.py` (same cycles and
+counters). The old logs are kept in `archive_precounters/` (same layout); the
+reruns replace them in `runs/` and `runs_rodinia/`.
