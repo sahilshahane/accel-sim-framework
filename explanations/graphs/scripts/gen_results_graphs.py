@@ -24,9 +24,11 @@ TEXT1, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 
 # PolyBench kernels that use both partitions (the others launch 2-16 thread
 # blocks, all on partition 0, and were not simulated to completion).
-POLYBENCH = ["2mm", "3mm", "gemm", "syrk", "syr2k", "2DConvolution"]
+POLYBENCH = ["2mm", "3mm", "gemm", "syrk", "syr2k", "2DConvolution",
+             "3DConvolution", "fdtd2d"]
 LABEL = {"2mm": "2MM", "3mm": "3MM", "gemm": "GEMM", "syrk": "SYRK",
-         "syr2k": "SYR2K", "2DConvolution": "2DConv"}
+         "syr2k": "SYR2K", "2DConvolution": "2DConv",
+         "3DConvolution": "3DConv", "fdtd2d": "FDTD-2D"}
 KEYS = ["l2_migrations", "l2_migration_home_forwards", "l2_replica_hits",
         "l2_replications"]
 
@@ -177,7 +179,7 @@ def main(exp_root, configs, out):
             entries.insert(pos, (f"{len(flat)} others\n(no change)",
                                  {c: 1.0 for c in configs}))
         gnames = [("PolyBench", "PolyBench\ngeomean"),
-                  ("Rodinia", "Rodinia\ngeomean"), ("All", "All 16\ngeomean")]
+                  ("Rodinia", "Rodinia\ngeomean"), ("All", f"All {len(keys)}\ngeomean")]
         for g, lab in gnames:
             entries.append((lab, {c: gmean([v for k, v in sp.items()
                                              if k[2] == c and

@@ -67,9 +67,11 @@ def style(ax):
 
 
 # PolyBench kernels that use both partitions (see CONFIGS.md).
-POLYBENCH = ["2mm", "3mm", "gemm", "syrk", "syr2k", "2DConvolution"]
+POLYBENCH = ["2mm", "3mm", "gemm", "syrk", "syr2k", "2DConvolution",
+             "3DConvolution", "fdtd2d"]
 LABEL = {"2mm": "2MM", "3mm": "3MM", "gemm": "GEMM", "syrk": "SYRK",
-         "syr2k": "SYR2K", "2DConvolution": "2DConv"}
+         "syr2k": "SYR2K", "2DConvolution": "2DConv",
+         "3DConvolution": "3DConv", "fdtd2d": "FDTD-2D"}
 TAG = {"PolyBench": "PB", "Rodinia": "Rod"}
 # Not blue/orange: those mean threshold 4/8 in the other charts.
 MIGRATED, REMOTE = GRAY, "#ec4647"

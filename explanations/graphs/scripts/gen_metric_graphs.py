@@ -42,9 +42,11 @@ BLUE, ORANGE, GRAY = "#257de0", "#f47230", "#9c9c9c"
 TEXT1, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 # PolyBench kernels that use both partitions (see CONFIGS.md); Rodinia
 # benchmarks are every directory under runs_rodinia/afm.
-POLYBENCH = ["2mm", "3mm", "gemm", "syrk", "syr2k", "2DConvolution"]
+POLYBENCH = ["2mm", "3mm", "gemm", "syrk", "syr2k", "2DConvolution",
+             "3DConvolution", "fdtd2d"]
 LABEL = {"2mm": "2MM", "3mm": "3MM", "gemm": "GEMM", "syrk": "SYRK",
-         "syr2k": "SYR2K", "2DConvolution": "2DConv"}
+         "syr2k": "SYR2K", "2DConvolution": "2DConv",
+         "3DConvolution": "3DConv", "fdtd2d": "FDTD-2D"}
 TAG = {"PolyBench": "PB", "Rodinia": "Rod"}
 # Memory charts show benchmarks where replication can act: at least this
 # many home reads of migrated lines under AFM.

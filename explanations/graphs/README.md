@@ -6,7 +6,7 @@ what each configuration name means). Never edit a chart by hand: change the
 script and regenerate.
 
 Colours are fixed everywhere: **gray = AFM baseline, blue = threshold 4,
-aqua = threshold 6, orange = threshold 8**; suites (motivation charts):
+aqua = threshold 6, orange = threshold 8, red = Write-Update**; suites (motivation charts):
 violet = PolyBench/GPU, magenta = Rodinia. Labels: (PB) = PolyBench/GPU,
 (Rod) = Rodinia.
 Replication is always invalidate-on-write with cooldown 100K.
@@ -15,7 +15,7 @@ Replication is always invalidate-on-write with cooldown 100K.
 
 | Chart | Shows |
 |---|---|
-| `migrations_vs_remote_reads.svg` | Lines migrated vs home reads still sent across the NoC to the owner, all 16 benchmarks (log scale) |
+| `migrations_vs_remote_reads.svg` | Lines migrated vs home reads still sent across the NoC to the owner, all 18 benchmarks (log scale) |
 | `remote_reads_per_line_all.svg` | Remote reads per migrated line (average) |
 | `remote_read_share.svg` | Share of all L2 reads that are remote reads of a migrated line (up to 42%) |
 | `home_reads_vs_writes.svg` | Home's accesses to migrated lines are reads: a read-only replica is safe |
@@ -27,9 +27,11 @@ Replication is always invalidate-on-write with cooldown 100K.
 |---|---|
 | `compare_thresholds/` | Thresholds 4, 6 and 8 side by side: `speedup_over_afm.svg`, `local_l2_hit_rate.svg` (also AFM), `local_l2_bandwidth.svg`, `noc_read_bandwidth.svg` (normalized to AFM) |
 | `threshold4/`, `threshold6/`, `threshold8/` | One threshold: `speedup_over_afm.svg`, `noc_reads_breakdown.svg` (NoC reads under AFM vs the threshold, and reads served by the local replica) |
+| `coherence_policy/` | Invalidate-on-Write vs Write-Update with otherwise identical settings: `speedup_threshold4.svg`, `speedup_threshold6.svg` (Write-Update never wins: ties when replicas are read-only, loses on hotspot, bfs, FDTD-2D), `write_cost.svg` (per benchmark where writes waited: writes held for a NoC round trip and reads served by the replica) |
 
-Speedup covers all 16 benchmarks: those at 1.000 are collapsed into
-one "no change" bar and named in the chart's note; geomeans include all 16.
+Speedup covers all 18 benchmarks (10 Rodinia, 8 PolyBench/GPU): those at
+1.000 are collapsed into one "no change" bar and named in the chart's note;
+geomeans include all 18.
 The L2 and NoC charts show benchmarks with at least 1,000 home reads of
 migrated lines under AFM (the others give nothing for replication to act on).
 No IPC chart: normalized IPC equals the speedup here (both configurations
@@ -57,6 +59,7 @@ python $G/scripts/gen_motivation_sharing.py $E $G
 python $G/scripts/gen_results_graphs.py $E repl,thr6,thr8 $G
 python $G/scripts/gen_metric_graphs.py $E repl,thr6,thr8 $G
 python $G/scripts/gen_sweep_graphs.py $E $G
+python $G/scripts/gen_coherence_graphs.py $E $G
 python3 util/afm_experiments/summarize_all.py $G/data/all_runs.csv
 ```
 

@@ -40,9 +40,11 @@ TEXT1, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 # Suite colours (aqua is threshold 6 in the other charts).
 SUITE_COLOR = {"PolyBench": VIOLET, "Rodinia": "#e24d8b"}
 # PolyBench kernels that use both partitions (see CONFIGS.md).
-POLYBENCH = ["2mm", "3mm", "gemm", "syrk", "syr2k", "2DConvolution"]
+POLYBENCH = ["2mm", "3mm", "gemm", "syrk", "syr2k", "2DConvolution",
+             "3DConvolution", "fdtd2d"]
 LABEL = {"2mm": "2MM", "3mm": "3MM", "gemm": "GEMM", "syrk": "SYRK",
-         "syr2k": "SYR2K", "2DConvolution": "2DConv"}
+         "syr2k": "SYR2K", "2DConvolution": "2DConv",
+         "3DConvolution": "3DConv", "fdtd2d": "FDTD-2D"}
 # Replication configs for chart 3: (config, threshold, colour), matching the
 # colours of the performance and memory charts.
 REPL_CONFIGS = [("repl", 4, BLUE), ("thr6", 6, AQUA), ("thr8", 8, ORANGE)]
