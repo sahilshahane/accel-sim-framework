@@ -10,11 +10,14 @@ All counters are cumulative, so the last printed value is the run total.
   Load latency   l2_read_path[all] average: issue to SM, loads only (the
                  stock averagemflatency also averages write acks).
   Latency by path
-                 l2_read_path[local_hit], [replica_hit] and [remote]
-                 averages: a read that hits the reader's own L2 partition, a
-                 home read served by its replica, a read served by the other
-                 partition.
-  Link traffic   link_bytes.sum: every message on the chip-to-chip link (read
+                 l2_read_path[local_hit], [replica_hit] and
+                 [fwd_owner_hit] averages: a read that hits the reader's own
+                 L2 partition, a home read served by its replica, and (under
+                 AFM) a home read of a migrated line forwarded to and served
+                 by the owner, the read a replica hit replaces. [remote] (a
+                 miss on a line homed in the other partition) is kept in the
+                 CSV but not drawn: replication does not change it.
+  Link traffic   link_bytes.sum: every message on the partition-to-partition NoC (read
                  requests and replies, nacks, writes and acks, invalidations
                  and other control), counted at the receiver; normalized to
                  AFM. Unlike the NoC read chart, this includes what
@@ -71,7 +74,7 @@ def metrics(log):
     r = {k: last.get(f"{k}.sum", 0.0) for k in SUMS}
     r.update(cycles=last["gpu_tot_sim_cycle"],
              dram_reads=last["total dram reads"], lat_all=path["all"][1])
-    for p in ("local_hit", "replica_hit", "remote"):
+    for p in ("local_hit", "replica_hit", "fwd_owner_hit", "remote"):
         r[f"n_{p}"], r[f"lat_{p}"] = path.get(p, (0, 0.0))
     assert r["l2_replica_dead_drops"] <= r["l2_replications"]
     return r
@@ -79,7 +82,8 @@ def metrics(log):
 
 def latency_path_chart(out, name, cfg, names, ks, m):
     """Per benchmark: local L2 hit and replica hit latency under cfg, and the
-    remote read latency under AFM (what a replica hit replaces)."""
+    latency under AFM of a home read forwarded to the owner (the read a
+    replica hit replaces)."""
     width = max(8, 0.85 * len(names) + 2)
     fig, ax = plt.subplots(figsize=(width, 4.2))
     a, c = m["afm"], m[cfg]
@@ -87,7 +91,8 @@ def latency_path_chart(out, name, cfg, names, ks, m):
               (f"Replica hit ({gm.CONFIG_STYLE[cfg][0].lower()})", GREEN,
                [c[k]["lat_replica_hit"] if c[k]["n_replica_hit"] else None
                 for k in ks]),
-              ("Remote read (AFM)", GRAY, [a[k]["lat_remote"] for k in ks])]
+              ("Home read forwarded to the owner (AFM)", GRAY,
+               [a[k]["lat_fwd_owner_hit"] for k in ks])]
     wdt = 0.8 / len(series)
     for j, (lab, col, vals) in enumerate(series):
         xs = [i + (j - 1) * wdt for i in range(len(ks))]
@@ -108,7 +113,8 @@ def latency_path_chart(out, name, cfg, names, ks, m):
                  color=TEXT1, fontsize=13, pad=24)
     ax.legend(frameon=False, fontsize=9, ncol=3, loc="lower left",
               bbox_to_anchor=(0.0, 1.0), borderaxespad=0.2)
-    note = ("Issue to SM, loads only. A replica hit replaces a remote read; "
+    note = ("Issue to SM, loads only. A replica hit replaces a home read "
+            "forwarded to the owner; "
             "no green bar: no replica hits. " + suites.TAG_NOTE)
     ax.text(0.0, -0.3, textwrap.fill(note, int(width * 12)),
             transform=ax.transAxes, fontsize=8.5, color=TEXT2, ha="left",
@@ -168,6 +174,43 @@ def efficiency_chart(out, name, configs, names, ks, m):
     gm.save(fig, out, name)
 
 
+def dropped_chart(out, name, configs, names, ks, m):
+    """One panel: share of replicas dropped before any read, per threshold
+    (the lower panel of efficiency_chart, alone, for slides)."""
+    width = max(8, 0.85 * len(names) + 2)
+    fig, ax = plt.subplots(figsize=(width, 4.2))
+    n = len(configs)
+    wdt = 0.8 / n
+    for j, cfg in enumerate(configs):
+        lab, col = gm.CONFIG_STYLE[cfg]
+        xs = [i + (j - (n - 1) / 2) * wdt for i in range(len(ks))]
+        dead = []
+        for k in ks:
+            r = m[cfg][k]["l2_replications"]
+            assert r > 0, (cfg, k)
+            assert m[cfg][k]["l2_replica_dead_drops"] <= r
+            dead.append(m[cfg][k]["l2_replica_dead_drops"] / r * 100)
+        ax.bar(xs, dead, wdt * 0.92, color=col, label=lab)
+        for x, v in zip(xs, dead):
+            ax.text(x, v + 1.5, f"{v:.1f}", ha="center", va="bottom",
+                    fontsize=7, color=TEXT1, rotation=90)
+    ax.set_ylim(0, 112)
+    ax.set_ylabel("Replicas dropped\nbefore any read (%)", color=TEXT2)
+    ax.set_title("Replicas dropped before anyone read them",
+                 loc="left", color=TEXT1, fontsize=13, pad=24)
+    ax.legend(frameon=False, fontsize=9, ncol=n, loc="lower left",
+              bbox_to_anchor=(0.0, 1.0), borderaxespad=0.2)
+    ax.set_xticks(range(len(names)))
+    ax.set_xticklabels(names, rotation=30, ha="right", color=TEXT1)
+    note = ("l2_replica_dead_drops / l2_replications. Benchmarks where "
+            "every threshold made at least one replica. " + suites.TAG_NOTE)
+    ax.text(0.0, -0.36, textwrap.fill(note, int(width * 12)),
+            transform=ax.transAxes, fontsize=8.5, color=TEXT2, ha="left",
+            va="top")
+    gm.style(ax)
+    gm.save(fig, out, name)
+
+
 def main(exp_root, configs, out):
     configs = configs.split(",")
     os.makedirs(os.path.join(out, "data"), exist_ok=True)
@@ -201,8 +244,9 @@ def main(exp_root, configs, out):
     charts = (("lat_all", "load_latency", "Average load latency with "
                "replication, normalized to AFM (lower is better)",
                "Normalized load latency"),
-              ("link_bytes", "link_traffic", "Chip-to-chip link traffic, all "
-               "messages, normalized to AFM", "Normalized link bytes"),
+              ("link_bytes", "link_traffic", "Partition-to-partition NoC "
+               "traffic, all messages, normalized to AFM",
+               "Normalized NoC bytes"),
               ("dram_reads", "dram_reads", "DRAM reads with replication, "
                "normalized to AFM", "Normalized DRAM reads"))
     for key, fname, title, ylabel in charts:
@@ -226,6 +270,8 @@ def main(exp_root, configs, out):
     gm.PLACE["ins_efficiency"] = ("3_sensitivity", "replica_efficiency")
     efficiency_chart(out, "ins_efficiency", configs, [name[k] for k in eff],
                      eff, m)
+    gm.PLACE["ins_dropped"] = ("3_sensitivity", "replicas_dropped_unread")
+    dropped_chart(out, "ins_dropped", configs, [name[k] for k in eff], eff, m)
 
 
 if __name__ == "__main__":

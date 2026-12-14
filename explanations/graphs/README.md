@@ -28,9 +28,9 @@ Replication is always invalidate-on-write with cooldown 100K.
 | Folder | Charts |
 |---|---|
 | `compare_thresholds/` | Thresholds 4, 6 and 8 side by side: `speedup_over_afm.svg`, `local_l2_hit_rate.svg` (also AFM), `local_l2_bandwidth.svg`, `noc_read_bandwidth.svg` (normalized to AFM) |
-| `threshold4/`, `threshold6/`, `threshold8/` | One threshold: `speedup_over_afm.svg`, `local_l2_hit_rate.svg` (with AFM), `local_l2_bandwidth.svg`, `noc_read_bandwidth.svg` (normalized to AFM), `noc_reads_breakdown.svg` (NoC reads under AFM vs the threshold, and reads served by the local replica; benchmarks with at least 1,000 home reads of migrated lines, log scale) |
-| `compare_thresholds/` (also per threshold) | Why: `load_latency.svg` (average load latency, issue to SM, normalized to AFM), `link_traffic.svg` (every message on the chip-to-chip link, in bytes, incl. replica fills and invalidations, normalized to AFM), `dram_reads.svg` (normalized to AFM: capacity cost of replicas) |
-| `threshold4/`, `threshold6/`, `threshold8/` | `latency_by_path.svg`: average load latency of a local L2 hit and a replica hit under the threshold, next to a remote read under AFM |
+| `threshold4/`, `threshold6/`, `threshold8/` | One threshold: `speedup_over_afm.svg`, `local_l2_hit_rate.svg` (with AFM), `local_l2_bandwidth.svg`, `noc_read_bandwidth.svg` (normalized to AFM), `noc_reads_breakdown.svg` (NoC reads under AFM vs the threshold, and reads served by the local replica; benchmarks with at least 1,000 home reads of migrated lines, log scale), `noc_reads_share.svg` (the same counters on a linear scale, one bar per benchmark in % of AFM's NoC reads: the part that still crosses the NoC and the part the local replica now serves; used on the slides), `noc_reads_vs_speedup.svg` (scatter, one point per benchmark that replicates: cut in home reads across the NoC vs speedup over AFM; shows that fewer NoC reads does not by itself mean faster) |
+| `compare_thresholds/` (also per threshold) | Why: `load_latency.svg` (average load latency, issue to SM, normalized to AFM), `link_traffic.svg` (every message on the partition-to-partition NoC, in bytes, incl. replica fills and invalidations, normalized to AFM), `dram_reads.svg` (normalized to AFM: capacity cost of replicas) |
+| `threshold4/`, `threshold6/`, `threshold8/` | `latency_by_path.svg`: average load latency of a local L2 hit and a replica hit under the threshold, next to the read a replica replaces: a home read forwarded to the owner under AFM (`fwd_owner_hit`; not `remote`, a miss on a line homed in the other partition, which replication does not change) |
 | `coherence_policy/` | Invalidate-on-Write vs Write-Update with otherwise identical settings (the 18 PolyBench/GPU and Rodinia benchmarks: write-update was not run on the other suites): `speedup_threshold4.svg`, `speedup_threshold6.svg` (Write-Update never wins: ties when replicas are read-only, loses on hotspot, bfs, FDTD-2D), `write_cost.svg` (per benchmark where writes waited: writes held for a NoC round trip and reads served by the replica) |
 
 Speedup covers all 22 benchmarks (10 Rodinia, 8 PolyBench/GPU, and Rodinia 3.1
@@ -52,6 +52,7 @@ Metric definitions: `.claude/rules/afm-experiments.md` ("Metric definitions").
 | Chart | Shows |
 |---|---|
 | `replica_efficiency.svg` | Per threshold 4 / 6 / 8: reads served per replica (log scale) and share of replicas dropped before any read |
+| `replicas_dropped_unread.svg` | The lower panel of `replica_efficiency.svg` alone: share of replicas dropped before any read, per threshold 4 / 6 / 8 (used on the slides) |
 | `threshold_sweep.svg` | Speedup, replica hits and owner NACKs vs threshold (2, 4, 6, 8, 16) for GEMM and 2MM |
 
 ## data

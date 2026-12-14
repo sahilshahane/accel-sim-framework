@@ -274,6 +274,144 @@ def main(exp_root, configs, out):
                                        "noc_reads_breakdown")
         save(fig, out, f"res_noc_reads_{c}")
 
+    # 4. The same counters as one bar per benchmark on a linear scale, in
+    #    percent of AFM's home reads across the NoC (100% = AFM): the part
+    #    that still crosses the NoC and the part the local replica now
+    #    serves. Benchmarks that never replicate (no replica made) are left
+    #    out and named in the note.
+    for c in configs:
+        lab, col = CONFIG_STYLE[c]
+        rows, idle = [], []
+        for s, b in sel:
+            va = data[s][b]["afm"][0]["l2_migration_home_forwards"]
+            rv = data[s][b][c][0]
+            if rv["l2_replications"] == 0:
+                idle.append(suites.name(s, b))
+                continue
+            rows.append((suites.name(s, b),
+                         rv["l2_migration_home_forwards"] / va * 100,
+                         rv["l2_replica_hits"] / va * 100))
+        assert rows
+        rows.sort(key=lambda r: r[1])  # biggest drop first
+        fig, ax = plt.subplots(figsize=(11, 0.42 * len(rows) + 1.6))
+        y = list(range(len(rows)))[::-1]
+        for yi, (name, still, hits) in zip(y, rows):
+            ax.barh(yi, still, 0.62, color=col, edgecolor="white",
+                    linewidth=1.5)
+            ax.barh(yi, hits, 0.62, left=still, color=GREEN,
+                    edgecolor="white", linewidth=1.5)
+            ax.text(max(still + hits, 100) + 2, yi,
+                    f"{still - 100:+.0f}% NoC reads".replace("-", "\u2212"),
+                    va="center",
+                    ha="left", fontsize=10, color=TEXT1)
+        # AFM line stops below its label
+        ax.plot([100, 100], [-0.6, len(rows) - 0.55], color=TEXT1,
+                linewidth=1.2, linestyle=(0, (4, 3)))
+        ax.text(100, len(rows) - 0.5, "Before replication (AFM) = 100%",
+                ha="center",
+                va="bottom", fontsize=10, color=TEXT1)
+        ax.set_yticks(y)
+        ax.set_yticklabels([r[0] for r in rows], color=TEXT1, fontsize=10.5)
+        top = max(max(r[1] + r[2], 100) for r in rows)
+        ax.set_xlim(0, top + 30)
+        ax.set_ylim(-0.6, len(rows) + 0.1)
+        ax.set_xticks(range(0, int(top) + 1, 20))
+        ax.set_xticklabels([f"{v}%" for v in range(0, int(top) + 1, 20)])
+        ax.set_xlabel("Home reads of migrated lines, as % of the reads that "
+                      "crossed the NoC under AFM", color=TEXT2)
+        ax.set_title("With replication, most reads that crossed the NoC "
+                     f"under AFM hit the local replica ({lab.lower()})",
+                     loc="left", color=TEXT1, fontsize=13, pad=26)
+        ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=cc)
+                           for cc in (col, GREEN)],
+                  labels=["After replication: reads that still cross the "
+                          "NoC",
+                          "After replication: reads served by the local "
+                          "replica"],
+                  frameon=False, fontsize=10, ncol=2, loc="lower left",
+                  bbox_to_anchor=(0.0, 1.0), borderaxespad=0.2)
+        note = ""
+        if idle:
+            note = (", ".join(idle) + ": no line reaches the threshold, "
+                    "unchanged.  ")
+        ax.annotate(note + suites.TAG_NOTE, xy=(0, 0),
+                    xycoords="axes fraction", xytext=(0, -44),
+                    textcoords="offset points", fontsize=8.5, color=TEXT2,
+                    ha="left", va="top")
+        for s in ("top", "right"):
+            ax.spines[s].set_visible(False)
+        for s in ("left", "bottom"):
+            ax.spines[s].set_color(GRAY)
+        ax.tick_params(colors=TEXT2, labelsize=10)
+        ax.xaxis.grid(True, color=GRID, linewidth=0.8)
+        ax.set_axisbelow(True)
+        PLACE[f"res_noc_reads_share_{c}"] = (
+            f"2_evaluation/{FILE_TAG.get(c, c)}", "noc_reads_share")
+        save(fig, out, f"res_noc_reads_share_{c}")
+
+    # 5. Locality is not speed: per benchmark that replicates, the cut in
+    #    home reads across the NoC (x) against the speedup over AFM (y).
+    #    Colour by outcome (more than 1% faster, within 1%, more than 1%
+    #    slower), every point named.
+    OFFSET = {"B+Tree": (8, 8), "SGEMM": (8, -14), "SYRK": (-8, 9),
+              "2MM": (9, -4), "GEMM": (-9, 2), "3MM": (9, -3),
+              "streamcluster": (-9, 3), "SYR2K": (-8, -13),
+              "PageRank": (9, -4), "SpMV": (8, 7), "hotspot": (-9, 7),
+              "3DConv": (8, 10), "FDTD-2D": (9, -4)}
+    for c in configs:
+        lab = CONFIG_STYLE[c][0]
+        pts = []
+        for s, b in sel:
+            (av, ac), (rv, rc) = data[s][b]["afm"], data[s][b][c]
+            if rv["l2_replications"] == 0:
+                continue
+            cut = (1 - rv["l2_migration_home_forwards"] /
+                   av["l2_migration_home_forwards"]) * 100
+            pts.append((suites.label(b), suites.name(s, b), cut, ac / rc))
+        assert pts
+        groups = (("More than 1% faster", GREEN, lambda v: v > 1.01),
+                  ("Within 1% of AFM", GRAY, lambda v: abs(v - 1) <= 0.01),
+                  ("More than 1% slower", ORANGE, lambda v: v < 0.99))
+        fig, ax = plt.subplots(figsize=(9, 5.4))
+        ax.axhline(1.0, color=TEXT2, linewidth=1, linestyle=(0, (4, 3)))
+        for glab, gcol, test in groups:
+            g = [p for p in pts if test(p[3])]
+            ax.scatter([p[2] for p in g], [p[3] for p in g], s=70,
+                       color=gcol, edgecolor="white", linewidth=1.5,
+                       zorder=3, label=f"{glab} ({len(g)})")
+        for short, name, x, y in pts:
+            dx, dy = OFFSET.get(short, (8, 4))
+            ax.annotate(short, (x, y), xytext=(dx, dy),
+                        textcoords="offset points", fontsize=10,
+                        color=TEXT1, va="center",
+                        ha="left" if dx >= 0 else "right")
+        ax.set_xlim(-25, 100)
+        ax.set_xticks(range(-20, 101, 20))
+        ax.set_xticklabels([f"{v}%" for v in range(-20, 101, 20)])
+        ax.set_xlabel("Fewer home reads across the NoC than under AFM "
+                      "(right = more saved)", color=TEXT2)
+        ax.set_ylabel(f"Speedup over AFM ({lab.lower()})", color=TEXT2)
+        ax.set_title("Fewer NoC reads does not mean faster "
+                     f"({lab.lower()})", loc="left", color=TEXT1,
+                     fontsize=13, pad=26)
+        ax.legend(frameon=False, fontsize=9.5, ncol=3, loc="lower left",
+                  bbox_to_anchor=(0.0, 1.0), borderaxespad=0.2,
+                  handletextpad=0.3)
+        ax.annotate("Benchmarks where at least one replica was made.  " +
+                    suites.TAG_NOTE, xy=(0, 0), xycoords="axes fraction",
+                    xytext=(0, -46), textcoords="offset points",
+                    fontsize=8.5, color=TEXT2, ha="left", va="top")
+        for sp_ in ("top", "right"):
+            ax.spines[sp_].set_visible(False)
+        for sp_ in ("left", "bottom"):
+            ax.spines[sp_].set_color(GRAY)
+        ax.tick_params(colors=TEXT2, labelsize=10)
+        ax.grid(True, color=GRID, linewidth=0.8)
+        ax.set_axisbelow(True)
+        PLACE[f"res_noc_vs_speedup_{c}"] = (
+            f"2_evaluation/{FILE_TAG.get(c, c)}", "noc_reads_vs_speedup")
+        save(fig, out, f"res_noc_vs_speedup_{c}")
+
     for c in configs:
         print(c, "geomean all", round(gmean([v for k, v in sp.items()
                                               if k[2] == c]), 4))
