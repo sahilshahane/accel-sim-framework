@@ -28,7 +28,9 @@ Style copied from the migration animation on slide 9 of
 Usage (repo root, .venv active):
   python explanations/diagrams/scripts/gen_replication_animation.py [out_dir]
 out_dir defaults to explanations/diagrams/replication/ and receives
-replication_animation.gif and replication_step_{A..F}.svg.
+replication_animation.gif (all steps), replication_step_{A..F}.svg, and one
+GIF per slide: replication_fill.gif (A-D, slide "fill") and
+replication_invalidate.gif (E-F, slide "invalidate").
 """
 import copy
 import math
@@ -474,9 +476,11 @@ def paint(d, st, overlay, caption):
 # ---------------------------------------------------------------- timeline
 frames, durations = [], []
 snaps = {}  # step letter -> (state, overlays, caption) drawn as its SVG
+marks = {}  # step letter -> index of its first frame
 
 
 def emit(st, overlay, caption, ms, snap=False):
+    marks.setdefault(caption[0], len(frames))
     frames.append(render(st, overlay, caption))
     durations.append(ms)
     if snap:
@@ -736,9 +740,23 @@ def main():
         p = Image.fromarray(idx, mode="P")
         p.putpalette(palette)
         pal.append(p)
+    save_gif(out, pal, durations)
+    # One GIF per slide, cut where step E starts. The fill GIF ends on D
+    # with the replica in place; hold it longer before the loop restarts.
+    e = marks["E"]
+    assert 0 < e < len(frames), e
+    fill_ms = durations[:e]
+    fill_ms[-1] = max(fill_ms[-1], 2500)
+    save_gif(os.path.join(out_dir, "replication_fill.gif"), pal[:e], fill_ms)
+    save_gif(os.path.join(out_dir, "replication_invalidate.gif"), pal[e:],
+             durations[e:])
+
+
+def save_gif(out, pal, durs):
+    assert len(pal) == len(durs) and pal, (len(pal), len(durs))
     pal[0].save(out, save_all=True, append_images=pal[1:],
-                duration=durations, loop=0, optimize=True, disposal=1)
-    print(f"{out}: {len(frames)} frames, {sum(durations) / 1000:.1f} s")
+                duration=durs, loop=0, optimize=True, disposal=1)
+    print(f"{out}: {len(pal)} frames, {sum(durs) / 1000:.1f} s")
 
 
 if __name__ == "__main__":
