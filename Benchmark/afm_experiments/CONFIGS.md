@@ -28,6 +28,8 @@ the originals used for the first 2026-12-06 runs. Runs made with
 | `wu6` | `-l2_replication_enabled 1 -l2_replication_invalidate 0 -l2_replication_cooldown 100000 -l2_replication_threshold 6` | Same as `thr6` but **Write-Update** coherence (owner updates home's replica before each write). Added 2026-12-06 to compare coherence policies against the best Invalidate-on-Write config. |
 | `thr16` | `repl` + `-l2_replication_threshold 16` | Replicate after 16 forwarded reads |
 | `win100k` | `repl` + `-l2_replication_window 100000` | Count forwarded reads over 100K cycles instead of 10K |
+| `cd0_t<T>_w<W>` | `-l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 0 -l2_replication_threshold <T> -l2_replication_window <W>`, T in {2, 4, 6, 8, 12}, W in {1000 (`1k`), 10000 (`10k`), 100000 (`100k`)}: 15 configs, e.g. `cd0_t6_w10k` | Cooldown-0 sweep (added 2026-12-15): a dropped replica may be made again at once; threshold x window grid. Jobs: `jobs_cd0_sweep.txt` (all 22 benchmarks), run on the server with d92f311f |
+| `cd0_t<T>_winf` | `-l2_replication_enabled 1 -l2_replication_invalidate 1 -l2_replication_cooldown 0 -l2_replication_threshold <T> -l2_replication_window 4294967295`, T in {2, 4, 8, 16, 32, 64}: 6 configs | Infinite window (added 2026-12-15): 4294967295 is the option's maximum, far above any run (at most ~1.2M cycles), so the count never resets: a line replicates after T forwarded reads over the whole run. Thresholds up to 64 because `afm` averages 5-50 forwarded reads per migrated line on the benchmarks replication helps (110-210 on fdtd2d, hotspot, streamcluster). Jobs: `jobs_cd0_winf.txt` (all 22 benchmarks), server, d92f311f |
 
 ## Workloads
 
